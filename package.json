@@ -1,0 +1,19 @@
+{
+  "name": "gofitnessalex",
+  "version": "1.0.0",
+  "description": "GoFitnessAlex - Multi-payment integration with Stripe + PayPal",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "stripe:listen": "stripe listen --forward-to localhost:3000/api/webhook"
+  },
+  "dependencies": {
+    "stripe": "^16.0.0"
+  },
+  "devDependencies": {
+    "@vercel/node": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.x"
+  }
+}

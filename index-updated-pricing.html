@@ -1,0 +1,63 @@
+<!--
+  This is the UPDATED pricing section for index.html
+  Replace lines 617-660 in your current index.html with this
+  Key changes:
+  1. Added 'key' property to each tier (matches Stripe price IDs)
+  2. Replaced PayPal <form> with simple <a> link to checkout.html
+  3. Removed PayPal-specific hidden fields
+-->
+
+<!-- programs section starts at line 612 -->
+<!-- REPLACE from line 617 (the <sc-for> block) to line 660 (closing </sc-for>) WITH: -->
+
+<sc-for list="{{ tiers }}" as="tier" hint-placeholder-count="4">
+  <div class="tcard" style="border:1px solid {{ tier.border }}; border-radius:16px; padding:28px 22px; background:{{ tier.bg }}; display:flex; flex-direction:column; box-shadow:{{ tier.shadow }};">
+    <div style="min-height:22px; margin-bottom:8px;">
+      <span style="font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#fff; background:#48dcff; padding:3px 9px; border-radius:20px; visibility:{{ tier.badgeVis }};">{{ t.popular }}</span>
+    </div>
+    <div style="font-family:'Anton',sans-serif; font-size:27px;">{{ tier.name }}</div>
+    <div style="font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:#8a7d6d; margin-bottom:18px;">{{ tier.freq }}</div>
+    <div style="margin-bottom:20px;"><span style="font-family:'Anton',sans-serif; font-size:40px;">{{ tier.price }}</span><span style="color:#8a7d6d; font-size:15px;"> {{ tier.per }}</span></div>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:26px;">
+      <sc-for list="{{ tier.feats }}" as="f" hint-placeholder-count="4">
+        <div style="display:flex; gap:9px; font-size:16px; line-height:1.45; color:#5c5348;"><span style="color:#48dcff; font-weight:700;">/</span><span>{{ f }}</span></div>
+      </sc-for>
+    </div>
+    <div style="margin-top:auto; margin-bottom:16px; padding:16px; background:#0d1012; color:#f7fafb; border-left:3px solid #48dcff;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px;">
+        <span style="font-size:11px; color:#48dcff; font-weight:700; letter-spacing:.13em; text-transform:uppercase;">{{ t.checkoutLabel }}</span>
+        <span style="font-size:11px; color:#aab4ba; font-weight:700;">Stripe</span>
+      </div>
+      <div style="font-size:14px; line-height:1.45; color:#dce3e7;">{{ t.checkoutDesc }}</div>
+      <div style="margin-top:10px; padding-top:10px; border-top:1px solid #2b3338; color:#aab4ba; font-size:12px;">{{ t.checkoutBilling }}</div>
+    </div>
+
+    <!-- REPLACED: PayPal form → Simple link to Stripe Checkout -->
+    <a
+      href="/checkout.html?plan={{ tier.key }}"
+      class="cta-btn"
+      style="width:100%; text-align:center; text-decoration:none; background:{{ tier.btnBg }}; color:{{ tier.btnColor }}; border:1px solid #48dcff;"
+    >
+      {{ t.paypalCta }}
+    </a>
+
+    <div style="margin-top:10px; text-align:center; color:#8a7d6d; font-size:12px;">
+      14-day free trial · Card, PayPal, Apple Pay, Google Pay
+    </div>
+  </div>
+</sc-for>
+
+<!--
+  ALSO UPDATE the tier data in the JavaScript section (around line 968):
+  Add 'key' property to each tier object:
+
+  tiers: [
+    { key: 'inicial', name: 'Starter', ... },
+    { key: 'companero', name: 'Partner', ... },
+    { key: 'compromiso', name: 'Committed', ... },
+    { key: 'sinlimites', name: 'All In', ... }
+  ]
+
+  The 'key' must match the plan parameter in checkout.html and the
+  STRIPE_PRICE_* environment variables.
+-->

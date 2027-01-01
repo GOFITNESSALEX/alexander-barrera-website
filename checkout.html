@@ -9,6 +9,8 @@
   <link rel="icon" type="image/png" href="assets/15f820f8-810e-4522-9963-91e37d3da817.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Stripe.js -->
+  <script src="https://js.stripe.com/v3/" async></script>
   <style>
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 10%,#17303a 0,#090c0e 38%,#030405 75%);color:#f7fafb;font-family:"Barlow Semi Condensed",Arial,sans-serif}
     .card{width:min(100%,620px);background:#0d1012;border:1px solid #344047;box-shadow:24px 24px 0 rgba(72,220,255,.12),0 30px 90px rgba(0,0,0,.6)}
@@ -18,10 +20,20 @@
     .price{display:flex;align-items:baseline;gap:9px;margin:26px 0;padding:22px 0;border-block:1px solid #2b3338}.price strong{font-size:52px;font-style:italic;font-family:"Barlow Semi Condensed",Arial,sans-serif}.price span{color:#aab4ba}
     ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:12px}li{display:flex;gap:10px;line-height:1.4}li:before{content:"✓";color:#48dcff;font-weight:700}
     .notice{padding:15px 17px;margin-bottom:22px;background:#15191c;border-left:3px solid #48dcff;color:#c7d0d5;font-size:14px;line-height:1.5}
-    button{width:100%;cursor:pointer;border:0;padding:18px 20px;background:#48dcff;color:#031014;font-size:15px;font-weight:800;font-style:italic;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 12px 32px rgba(72,220,255,.22);font-family:inherit}
-    .secure{text-align:center;margin-top:18px;color:#7f8b91;font-size:12px}.back{display:block;margin-top:18px;text-align:center;color:#aab4ba;font-size:13px}.error{display:none;text-align:center;padding:35px}.error a{color:#48dcff}
+    .btn{width:100%;cursor:pointer;border:0;padding:18px 20px;background:#48dcff;color:#031014;font-size:15px;font-weight:800;font-style:italic;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 12px 32px rgba(72,220,255,.22);font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px}
+    .btn:disabled{opacity:0.6;cursor:not-allowed}
+    .btn svg{width:20px;height:20px}
+    .secure{text-align:center;margin-top:18px;color:#7f8b91;font-size:12px}
+    .back{display:block;margin-top:18px;text-align:center;color:#aab4ba;font-size:13px}
+    .error{display:none;text-align:center;padding:35px}.error a{color:#48dcff}
     .lang-toggle{position:fixed;top:16px;right:16px;z-index:100;background:transparent;border:1px solid #344047;color:#aab4ba;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.1em;cursor:pointer;font-family:inherit}
     .lang-toggle:hover{border-color:#48dcff;color:#48dcff}
+    .payment-methods{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    .payment-method{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#15191c;border:1px solid #2b3338;border-radius:8px;font-size:12px;color:#aab4ba}
+    .payment-method img{width:24px;height:24px}
+    .loading{display:none;text-align:center;padding:20px;color:#48dcff}
+    .spinner{display:inline-block;width:24px;height:24px;border:3px solid #344047;border-top-color:#48dcff;border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
   </style>
 </head>
 <body>
@@ -36,18 +48,15 @@
       <div class="price"><strong id="price"></strong><span data-i18n="checkout.perMonth"></span></div>
       <ul id="features"></ul>
       <div class="notice" data-i18n="checkout.notice"></div>
-      <form id="paypal" action="https://www.paypal.com/cgi-bin/webscr" method="post">
-        <input type="hidden" name="cmd" value="_xclick-subscriptions">
-        <input type="hidden" name="business" value="ajbzfit@gmail.com">
-        <input type="hidden" name="currency_code" value="USD">
-        <input type="hidden" name="p3" value="1"><input type="hidden" name="t3" value="M"><input type="hidden" name="src" value="1">
-        <input type="hidden" name="no_shipping" value="1"><input type="hidden" name="no_note" value="1"><input type="hidden" name="charset" value="UTF-8">
-        <input type="hidden" name="image_url" value="https://gofitnessalex.com/assets/15f820f8-810e-4522-9963-91e37d3da817.png">
-        <input type="hidden" name="return" value="https://gofitnessalex.com/?payment=success">
-        <input type="hidden" name="cancel_return" value="https://gofitnessalex.com/#coaching">
-        <input type="hidden" name="a3" id="amount"><input type="hidden" name="item_name" id="itemName"><input type="hidden" name="item_number" id="itemNumber">
-        <button type="submit" data-i18n="checkout.cta"></button>
-      </form>
+
+      <!-- Stripe Checkout Button -->
+      <button type="button" class="btn" id="checkoutBtn" data-i18n="checkout.cta">
+        <span id="btnText"></span>
+        <svg id="btnLoader" class="spinner" style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="31.4 31.4" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="payment-methods" id="paymentMethods"></div>
+
       <div class="secure" data-i18n="checkout.secure"></div>
       <a class="back" href="/#coaching" data-i18n="checkout.back"></a>
     </div>
@@ -71,6 +80,7 @@
         if (i18n[lang][key]) el.textContent = i18n[lang][key];
       });
       document.getElementById('langToggle').textContent = lang === 'en' ? 'ES' : 'EN';
+      document.getElementById('btnText').textContent = i18n[lang]['checkout.cta'];
       renderPlan();
     }
     const i18n = {
@@ -78,9 +88,9 @@
         "checkout.subtitle": "Personalized online coaching",
         "checkout.eyebrow": "YOUR PLAN SUMMARY",
         "checkout.perMonth": "/mo · USD",
-        "checkout.notice": "Monthly subscription via PayPal. Manage or cancel renewal securely from your PayPal account.",
-        "checkout.cta": "Continue to secure checkout →",
-        "checkout.secure": "🔒 Payment completes on PayPal's secure site",
+        "checkout.notice": "14-day free trial. Billed monthly after trial. Cancel anytime from your Stripe customer portal.",
+        "checkout.cta": "Start free trial →",
+        "checkout.secure": "🔒 Secure checkout powered by Stripe",
         "checkout.back": "← View all plans",
         "checkout.invalid": "This plan link is invalid.",
         "plans": {
@@ -94,9 +104,9 @@
         "checkout.subtitle": "Coaching online personalizado",
         "checkout.eyebrow": "RESUMEN DE TU PLAN",
         "checkout.perMonth": "/mes · USD",
-        "checkout.notice": "Suscripción mensual mediante PayPal. Podrás administrar o cancelar la renovación de forma segura desde tu cuenta PayPal.",
-        "checkout.cta": "Continuar al pago seguro →",
-        "checkout.secure": "🔒 El pago se completa en el sitio seguro de PayPal",
+        "checkout.notice": "Prueba gratis de 14 días. Facturación mensual tras la prueba. Cancela cuando quieras desde tu portal de cliente Stripe.",
+        "checkout.cta": "Iniciar prueba gratis →",
+        "checkout.secure": "🔒 Pago seguro con Stripe",
         "checkout.back": "← Ver todos los planes",
         "checkout.invalid": "Este enlace de plan no es válido.",
         "plans": {
@@ -114,6 +124,41 @@
       sinlimites: {amount:"600.00", id:"GFAX-4X-WEEKLY"}
     };
     let currentLang = getLang();
+    let stripe = null;
+
+    // Initialize Stripe.js
+    async function initStripe() {
+      if (typeof Stripe !== 'undefined') {
+        stripe = Stripe('pk_test_51UsrrD2fGjQF9x2CD8stPTvKpnYxBKFtzvao3ArlV62XT2bhaFp7BUsnBVqZQ2aBwinY33Y854xWXOQdeYZtuBB4005s64iwvK');
+      } else {
+        // Wait for Stripe.js to load
+        await new Promise(resolve => {
+          const checkStripe = setInterval(() => {
+            if (typeof Stripe !== 'undefined') {
+              clearInterval(checkStripe);
+              stripe = Stripe('pk_test_51UsrrD2fGjQF9x2CD8stPTvKpnYxBKFtzvao3ArlV62XT2bhaFp7BUsnBVqZQ2aBwinY33Y854xWXOQdeYZtuBB4005s64iwvK');
+              resolve();
+            }
+          }, 100);
+        });
+      }
+      renderPaymentMethods();
+    }
+
+    function renderPaymentMethods() {
+      const container = document.getElementById('paymentMethods');
+      const methods = [
+        { name: 'Card', icon: '💳' },
+        { name: 'PayPal', icon: '🅿️' },
+        { name: 'Apple Pay', icon: '🍎' },
+        { name: 'Google Pay', icon: '🅶' },
+        { name: 'Link', icon: '🔗' },
+      ];
+      container.innerHTML = methods.map(m =>
+        `<span class="payment-method"><span>${m.icon}</span>${m.name}</span>`
+      ).join('');
+    }
+
     function renderPlan() {
       const key = new URLSearchParams(location.search).get("plan");
       const base = basePlans[key];
@@ -127,15 +172,68 @@
       document.getElementById("name").textContent = t.name;
       document.getElementById("freq").textContent = t.freq;
       document.getElementById("price").textContent = "$" + base.amount.replace(".00", "");
-      document.getElementById("amount").value = base.amount;
-      document.getElementById("itemNumber").value = base.id;
-      document.getElementById("itemName").value = "GoFitnessAlex | " + t.name + " | " + t.freq + " | " + (currentLang === 'es' ? "Coaching 1:1, plan personalizado y nutrición" : "Live 1:1 coaching, custom training and nutrition");
+      document.getElementById("btnText").textContent = i18n[currentLang]['checkout.cta'];
       const list = document.getElementById("features");
       list.innerHTML = "";
       t.features.forEach(x => { const li = document.createElement("li"); li.textContent = x; list.appendChild(li); });
     }
+
+    async function handleCheckout() {
+      const btn = document.getElementById('checkoutBtn');
+      const btnText = document.getElementById('btnText');
+      const btnLoader = document.getElementById('btnLoader');
+
+      btn.disabled = true;
+      btnText.style.display = 'none';
+      btnLoader.style.display = 'inline-block';
+
+      const plan = new URLSearchParams(location.search).get("plan");
+      const email = prompt(currentLang === 'es' ? 'Introduce tu email para la prueba gratis:' : 'Enter your email for the free trial:');
+
+      if (!email) {
+        btn.disabled = false;
+        btnText.style.display = 'inline';
+        btnLoader.style.display = 'none';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan, customerEmail: email, locale: currentLang })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to create checkout session');
+        }
+
+        // Redirect to Stripe Checkout
+        if (data.url) {
+          window.location.href = data.url;
+        } else if (data.sessionId && stripe) {
+          const { error } = await stripe.redirectToCheckout({ sessionId: data.sessionId });
+          if (error) throw error;
+        }
+      } catch (error) {
+        console.error('Checkout error:', error);
+        alert(currentLang === 'es'
+          ? 'Error al iniciar el pago: ' + error.message
+          : 'Error starting checkout: ' + error.message);
+        btn.disabled = false;
+        btnText.style.display = 'inline';
+        btnLoader.style.display = 'none';
+      }
+    }
+
     document.getElementById("langToggle").addEventListener("click", () => setLang(currentLang === "en" ? "es" : "en"));
+    document.getElementById("checkoutBtn").addEventListener("click", handleCheckout);
+
+    // Initialize
     setLang(currentLang);
+    initStripe();
   </script>
 </body>
 </html>
