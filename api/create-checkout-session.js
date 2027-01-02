@@ -71,7 +71,6 @@ export default async function handler(req, res) {
         },
       ],
       subscription_data: {
-        trial_period_days: planConfig.trialDays,
         metadata: {
           plan: plan,
           plan_name: planConfig.name,
