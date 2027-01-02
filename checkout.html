@@ -191,7 +191,7 @@
       btnLoader.style.display = 'inline-block';
 
       const plan = new URLSearchParams(location.search).get("plan");
-      const email = prompt(currentLang === 'es' ? 'Introduce tu email para la prueba gratis:' : 'Enter your email for the free trial:');
+      const email = prompt(currentLang === 'es' ? 'Introduce tu email para suscribirte:' : 'Enter your email to subscribe:');
 
       if (!email) {
         btn.disabled = false;
